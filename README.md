@@ -103,6 +103,35 @@ implemented carefully, and we say so rather than dressing them up.
 
 ## Running it
 
+### What this repository does and does not contain
+
+It contains source, tests, configuration and the results document. It contains
+**no datasets, no trained weights and no generated artefacts** — those are
+several hundred megabytes, they are all reproducible from a fixed seed, and a
+committed catalogue snapshot would defeat the point of screening against a live
+one.
+
+So a fresh clone needs three commands before the system will run, and they are
+not instant:
+
+| Step | Command | Time | What it fetches or makes |
+|---|---|---|---|
+| 1 | `make setup` | ~2 min | Virtualenv and dependencies (PyTorch is the bulk) |
+| 2 | `make data` | ~5–20 min | ESA Kelvins corpus (~230 MB) and the live Celestrak catalogue |
+| 3 | `make all` | ~25 min | Every artefact and both model ensembles |
+| 4 | `make verify` | ~1 min | Checks all 78 claims against what step 3 produced |
+
+Step 2 is the unpredictable one: ESA's host is slow and drops connections at
+random offsets, so `fetch_kelvins.sh` retries with backoff and accepts a
+download only when its byte count matches `Content-Length`. Step 3 is dominated
+by training the forecaster ensemble twice — once for the shipped model and once
+for the augmentation experiment that is published as a negative result.
+
+**Before step 3 finishes**, `pytest` passes in full (the tests build their own
+fixtures and need neither corpus nor weights), but the API reports
+`degraded` on `/health` and names what is missing, and the interface renders
+with its panels showing their unavailable state rather than breaking.
+
 ### Prerequisites
 
 Python 3.10+, Node 20+. Docker optional.
@@ -157,14 +186,26 @@ control that no longer does what they promise.
 ### Run the system
 
 ```bash
-.venv/bin/uvicorn kavach.api.main:app --app-dir backend --reload
+make demo
 ```
 
+Builds the production bundle, starts the API, waits for the models to load and
+serves both on <http://localhost:4173>. Ctrl-C stops both. Use this for
+demonstrations rather than the dev server: React StrictMode double-invokes every
+effect in development, so each panel fetches twice.
+
+For development, in two terminals:
+
 ```bash
-cd frontend && npm install && npm run dev
+make api
+make ui
 ```
 
 Interface on <http://localhost:5173>, API docs on <http://localhost:8000/docs>.
+
+`make reset-demo` clears the decision log between sittings; it is append-only,
+so a second run otherwise opens with the first run's records still in the audit
+panel.
 
 ### Or with Docker
 
