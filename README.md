@@ -294,10 +294,3 @@ Satellite Collision Avoidance," arXiv:2508.05876, 2025 ·
 [13] ISRO, *Indian Space Situational Assessment Report 2025*.
 
 Full list in the project document, Section 14.
-
----
-
-## Licence
-
-Not yet licensed. All rights reserved by the authors pending a decision; if you
-want to use any of this, ask.
