@@ -258,4 +258,5 @@ Full list in the project document, Section 14.
 
 ## Licence
 
-Apache-2.0.
+Not yet licensed. All rights reserved by the authors pending a decision; if you
+want to use any of this, ask.

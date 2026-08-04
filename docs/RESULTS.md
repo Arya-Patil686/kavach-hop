@@ -325,7 +325,7 @@ satellites in orbit.
 full Docker stack with no data leaving the operator's jurisdiction ·
 institutional with higher cadence and fleet dashboards.
 
-**Repository.** Apache-2.0. 159 tests, CI on every push, `make all` reproduces
+**Repository.** 166 tests, CI on every push, `make all` reproduces
 every number above and `make verify` fails if any of them drifts — including
 the guidance the interface itself shows, which is measured from the live engine
 into `artifacts/demo_narrative.json` rather than written by hand, so a retrain

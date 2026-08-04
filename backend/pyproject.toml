@@ -6,9 +6,11 @@ build-backend = "setuptools.build_meta"
 name = "kavach"
 version = "0.1.0"
 description = "A decision-support system for collision avoidance in the small-satellite long tail"
-readme = "../README.md"
+# No `readme` field. It pointed at ../README.md, and setuptools refuses to read
+# anything outside the package root, so `pip install -e backend` failed on every
+# fresh clone while continuing to work in an environment installed before that
+# check was enforced.
 requires-python = ">=3.10"
-license = { text = "Apache-2.0" }
 authors = [{ name = "Team HyperNova" }]
 
 dependencies = [
