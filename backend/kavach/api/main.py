@@ -11,6 +11,7 @@ demonstration is running the code that was measured.
 from __future__ import annotations
 
 import json
+import os
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
@@ -70,13 +71,27 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# The local development and demonstration origins, plus whatever a deployment
+# adds. A hosted frontend calls this API cross-origin, so its origin has to be
+# allowed explicitly -- but hard-coding a wildcard to make that work would let
+# any page on the internet drive someone's spacecraft registration, so the
+# deployed origin is supplied by configuration instead.
+_ALLOWED_ORIGINS = [
+    "http://localhost:5173",
+    "http://localhost:4173",
+    "http://127.0.0.1:5173",
+    "http://127.0.0.1:4173",
+]
+_extra = os.environ.get("KAVACH_ALLOWED_ORIGINS", "").strip()
+if _extra:
+    _ALLOWED_ORIGINS += [o.strip() for o in _extra.split(",") if o.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://localhost:4173",
-        "http://127.0.0.1:5173",
-    ],
+    allow_origins=_ALLOWED_ORIGINS,
+    # Vercel gives every deployment its own preview subdomain, so the stable
+    # production origin is listed above and previews are matched by pattern.
+    allow_origin_regex=os.environ.get("KAVACH_ALLOWED_ORIGIN_REGEX") or None,
     allow_credentials=False,
     allow_methods=["GET", "POST", "DELETE"],
     allow_headers=["*"],
