@@ -37,10 +37,11 @@ RUN pip install --no-cache-dir --user \
       -e "backend" \
  && pip install --no-cache-dir --user "huggingface_hub>=0.23"
 
-# Pull the corpus and the trained ensemble from a dataset repo. HF_DATASET_REPO
-# is set as a Space variable; HF_TOKEN only if the dataset is private.
-ARG HF_DATASET_REPO
-ENV HF_DATASET_REPO=${HF_DATASET_REPO}
+# Pull the corpus and the trained ensemble from a public dataset repo. Set as
+# an ENV rather than a build ARG: Space variables are not reliably threaded
+# into the build, and a build arg that silently arrives empty would produce an
+# image that starts up with no model and serves 503 to everything.
+ENV HF_DATASET_REPO=aryapatil/kavach-assets
 COPY --chown=user deploy/huggingface/fetch_assets.py fetch_assets.py
 RUN python fetch_assets.py
 

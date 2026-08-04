@@ -35,11 +35,13 @@ at build time:
 
 ```bash
 pip install "huggingface_hub[cli]"
-huggingface-cli login
-huggingface-cli upload <user>/kavach-assets data/raw/train_data.csv   data/raw/train_data.csv   --repo-type dataset
-huggingface-cli upload <user>/kavach-assets data/models/forecaster.pt data/models/forecaster.pt --repo-type dataset
-huggingface-cli upload <user>/kavach-assets artifacts artifacts --repo-type dataset
+hf auth login
+hf upload <user>/kavach-assets data/raw/train_data.csv   data/raw/train_data.csv   --repo-type dataset
+hf upload <user>/kavach-assets data/models/forecaster.pt data/models/forecaster.pt --repo-type dataset
+hf upload <user>/kavach-assets artifacts artifacts --repo-type dataset
 ```
+
+(`huggingface-cli` was removed in `huggingface_hub` 1.26; the command is `hf`.)
 
 Build time, not startup: fetching at startup would put the download on the
 critical path of the first request after a sleep, which is the request that

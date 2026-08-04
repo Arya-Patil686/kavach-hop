@@ -93,6 +93,7 @@ const GAPS = [
 
 export default function App() {
   const [health, setHealth] = useState(null)
+  const [healthChecked, setHealthChecked] = useState(false)
   const [eventIds, setEventIds] = useState([])
   const [selectedId, setSelectedId] = useState(DEMO_EVENT)
   const [assessment, setAssessment] = useState(null)
@@ -123,7 +124,10 @@ export default function App() {
     let cancelled = false
     ;(async () => {
       const h = await api.health()
-      if (!cancelled) setHealth(h)
+      if (!cancelled) {
+        setHealth(h)
+        setHealthChecked(true)
+      }
 
       const events = await api.events(24)
       if (cancelled) return
@@ -243,11 +247,12 @@ export default function App() {
     })
   }, [canBurn, plan])
 
-  const offline = health && !health.models_loaded
+  const apiUnreachable = healthChecked && health == null
+  const offline = apiUnreachable || (health && !health.models_loaded)
 
   return (
     <div className="grain relative min-h-screen">
-      <Nav onExplore={scrollToDemo} health={health} />
+      <Nav onExplore={scrollToDemo} health={health} healthChecked={healthChecked} />
       <Hero onExplore={scrollToDemo} />
 
       {/* ---------------------------------------------------------------- */}
@@ -315,7 +320,7 @@ export default function App() {
             body="Registered spacecraft are screened against the public catalogue. When an approach crosses threshold it enters a monitored state, and every subsequent message re-forecasts where the risk is heading — and what to do about it."
           />
 
-          {offline && <OfflineNotice error={health?.error} />}
+          {offline && <OfflineNotice error={health?.error} unreachable={apiUnreachable} />}
 
           {/* Orbital view + decision card + mission control */}
           <div className="mt-12 grid gap-4 lg:grid-cols-5">
@@ -535,7 +540,7 @@ export default function App() {
 
 /* ------------------------------------------------------------------ */
 
-function Nav({ onExplore, health }) {
+function Nav({ onExplore, health, healthChecked }) {
   return (
     <header className="sticky top-0 z-40 border-b border-ink/[0.06] bg-cream/80 backdrop-blur-md">
       <nav className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
@@ -559,7 +564,7 @@ function Nav({ onExplore, health }) {
           >
             Evidence
           </a>
-          <StatusDot health={health} />
+          <StatusDot health={health} checked={healthChecked} />
           <button type="button" onClick={onExplore} className="pill-dark !px-4 !py-2">
             <span className="text-xs">Live decision</span>
             <span aria-hidden>→</span>
@@ -570,16 +575,20 @@ function Nav({ onExplore, health }) {
   )
 }
 
-function StatusDot({ health }) {
+function StatusDot({ health, checked }) {
   const ok = health?.models_loaded
+  // Before the check returns this is genuinely unknown; after it returns, a
+  // null health means unreachable, not "still loading". Leaving the ellipsis up
+  // forever would read as a slow connection rather than an absent backend.
+  const state = ok ? 'live' : !checked ? 'checking' : health ? 'offline' : 'no backend'
   return (
     <span className="hidden items-center gap-1.5 md:flex" title={health?.error ?? 'API status'}>
       <span
         className={`inline-block h-1.5 w-1.5 rounded-full ${
-          ok ? 'bg-signal' : health ? 'bg-ember' : 'bg-clay'
+          ok ? 'bg-signal' : state === 'checking' ? 'bg-clay' : 'bg-ember'
         }`}
       />
-      <span className="label">{ok ? 'live' : health ? 'offline' : '…'}</span>
+      <span className="label">{state === 'checking' ? '…' : state}</span>
     </span>
   )
 }
@@ -621,14 +630,54 @@ function Heading({ eyebrow, serif, bold, body }) {
   )
 }
 
-function OfflineNotice({ error }) {
+/**
+ * Says plainly why nothing below this responds.
+ *
+ * Two different failures look identical from the sofa and are not the same
+ * thing, so they are reported separately: an API that answered and is missing
+ * its model, and no API at all -- which is what this page looks like when the
+ * static bundle is deployed without a backend. Leaving that unexplained would
+ * present empty panels as if they were the product.
+ */
+function OfflineNotice({ error, unreachable }) {
   return (
-    <div className="mt-8 rounded-2xl border border-ember/25 bg-ember/[0.05] px-5 py-4">
-      <p className="label text-ember">API not serving models</p>
-      <p className="mt-2 text-sm leading-relaxed text-ink/70">
-        The interface is rendering, but no assessments can be produced until the
-        backend is running with a trained forecaster.
+    <div className="mt-8 rounded-2xl border border-ember/25 bg-ember/[0.05] px-5 py-5">
+      <p className="label text-ember">
+        {unreachable ? 'no backend attached to this deployment' : 'API not serving models'}
       </p>
+      {unreachable ? (
+        <>
+          <p className="mt-2 text-sm leading-relaxed text-ink/75">
+            <strong>Everything below this line is inert.</strong> The decision
+            engine, the message scrubber, the manoeuvre solver, the abstention
+            gate, the fleet ranking, the audit log and the historical replay all
+            run server-side, and this deployment is the interface only.
+          </p>
+          <p className="mt-2 text-sm leading-relaxed text-ink/75">
+            The API needs the 233 MB ESA corpus and a PyTorch ensemble resident
+            to answer one request — 1.65 GB, measured — which does not fit any
+            free tier we could reach. Rather than host something that answers
+            some of the time, it is not hosted at all.
+          </p>
+          <p className="mt-3 text-sm leading-relaxed text-ink/75">
+            To see it work, clone{' '}
+            <a
+              className="underline decoration-ink/30 underline-offset-2 hover:decoration-ink"
+              href="https://github.com/Arya-Patil686/kavach"
+            >
+              github.com/Arya-Patil686/kavach
+            </a>{' '}
+            and run <span className="font-mono text-[13px]">make setup &amp;&amp; make data &amp;&amp; make all</span>,
+            then <span className="font-mono text-[13px]">make demo</span>. The
+            README states what each step downloads and how long it takes.
+          </p>
+        </>
+      ) : (
+        <p className="mt-2 text-sm leading-relaxed text-ink/70">
+          The interface is rendering, but no assessments can be produced until the
+          backend is running with a trained forecaster.
+        </p>
+      )}
       {error && (
         <code className="mt-2 block font-mono text-[11px] text-ink/45">{error}</code>
       )}
