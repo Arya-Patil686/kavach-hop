@@ -1,0 +1,262 @@
+{
+  "demo_event_id": 8583,
+  "quiet_event_id": 2427,
+  "n_messages": 15,
+  "profile": {
+    "hard_body_radius_m": 3.55,
+    "delta_v_budget_m_s": 60.0,
+    "risk_threshold": 1e-06,
+    "chance_constraint_tau": 0.04
+  },
+  "flip": {
+    "before_message": 6,
+    "message": 7,
+    "from": "wait",
+    "to": "manoeuvre",
+    "time_to_tca_before": 5.14832332175926,
+    "time_to_tca": 4.779313344907409,
+    "reported_risk_before": -11.20866029603486,
+    "reported_risk_after": -5.034422042089472,
+    "risk_jump_orders": 6.174238253945389,
+    "delta_v_m_s": 0.002918243408203125
+  },
+  "budget_contrast": {
+    "manoeuvres_at_or_above_m_s": 30,
+    "contrast_budget_m_s": 25,
+    "contrast_recommendation": "escalate",
+    "sweep": [
+      {
+        "budget_m_s": 5,
+        "recommendation": "escalate"
+      },
+      {
+        "budget_m_s": 10,
+        "recommendation": "escalate"
+      },
+      {
+        "budget_m_s": 15,
+        "recommendation": "escalate"
+      },
+      {
+        "budget_m_s": 20,
+        "recommendation": "escalate"
+      },
+      {
+        "budget_m_s": 25,
+        "recommendation": "escalate"
+      },
+      {
+        "budget_m_s": 30,
+        "recommendation": "manoeuvre"
+      },
+      {
+        "budget_m_s": 40,
+        "recommendation": "manoeuvre"
+      },
+      {
+        "budget_m_s": 50,
+        "recommendation": "manoeuvre"
+      },
+      {
+        "budget_m_s": 60,
+        "recommendation": "manoeuvre"
+      },
+      {
+        "budget_m_s": 80,
+        "recommendation": "manoeuvre"
+      },
+      {
+        "budget_m_s": 100,
+        "recommendation": "manoeuvre"
+      },
+      {
+        "budget_m_s": 120,
+        "recommendation": "manoeuvre"
+      },
+      {
+        "budget_m_s": 150,
+        "recommendation": "manoeuvre"
+      }
+    ]
+  },
+  "tau_frontier": [
+    {
+      "tau": 0.005,
+      "missed": 0,
+      "burns": 4.4,
+      "deltaV": 17.4,
+      "escalation": 81.6
+    },
+    {
+      "tau": 0.01,
+      "missed": 0,
+      "burns": 3.4,
+      "deltaV": 15.9,
+      "escalation": 60.7
+    },
+    {
+      "tau": 0.02,
+      "missed": 0,
+      "burns": 1.4,
+      "deltaV": 13.4,
+      "escalation": 37.8
+    },
+    {
+      "tau": 0.03,
+      "missed": 0,
+      "burns": 0.6,
+      "deltaV": 10.4,
+      "escalation": 28.0
+    },
+    {
+      "tau": 0.04,
+      "missed": 0,
+      "burns": 6.2,
+      "deltaV": 13.8,
+      "escalation": 22.2
+    },
+    {
+      "tau": 0.05,
+      "missed": 1,
+      "burns": 13.1,
+      "deltaV": 18.1,
+      "escalation": 18.4
+    },
+    {
+      "tau": 0.075,
+      "missed": 1,
+      "burns": 24.9,
+      "deltaV": 24.1,
+      "escalation": 11.3
+    },
+    {
+      "tau": 0.1,
+      "missed": 3,
+      "burns": 33.2,
+      "deltaV": 26.1,
+      "escalation": 7.0
+    }
+  ],
+  "walk": [
+    {
+      "message": 1,
+      "time_to_tca": 6.787791574074075,
+      "reported_risk": -11.579054594078029,
+      "collision_probability": 9.347662949661146e-08,
+      "recommendation": "wait",
+      "delta_v_m_s": null
+    },
+    {
+      "message": 2,
+      "time_to_tca": 6.509978460648148,
+      "reported_risk": -11.73400362950492,
+      "collision_probability": 9.871668979148788e-08,
+      "recommendation": "wait",
+      "delta_v_m_s": null
+    },
+    {
+      "message": 3,
+      "time_to_tca": 6.11022175925926,
+      "reported_risk": -11.62874737087506,
+      "collision_probability": 9.900278363890467e-08,
+      "recommendation": "wait",
+      "delta_v_m_s": null
+    },
+    {
+      "message": 4,
+      "time_to_tca": 5.829677731481483,
+      "reported_risk": -10.988006885340743,
+      "collision_probability": 1.7207213530042217e-07,
+      "recommendation": "wait",
+      "delta_v_m_s": null
+    },
+    {
+      "message": 5,
+      "time_to_tca": 5.405580277777778,
+      "reported_risk": -11.1305922506178,
+      "collision_probability": 1.6805448322094477e-07,
+      "recommendation": "wait",
+      "delta_v_m_s": null
+    },
+    {
+      "message": 6,
+      "time_to_tca": 5.14832332175926,
+      "reported_risk": -11.20866029603486,
+      "collision_probability": 1.5459220683469633e-07,
+      "recommendation": "wait",
+      "delta_v_m_s": null
+    },
+    {
+      "message": 7,
+      "time_to_tca": 4.779313344907409,
+      "reported_risk": -5.034422042089472,
+      "collision_probability": 1.2170139649504075e-05,
+      "recommendation": "manoeuvre",
+      "delta_v_m_s": 0.002918243408203125
+    },
+    {
+      "message": 8,
+      "time_to_tca": 4.479093148148149,
+      "reported_risk": -5.138167002342055,
+      "collision_probability": 9.99077468552033e-06,
+      "recommendation": "manoeuvre",
+      "delta_v_m_s": 0.0026607513427734375
+    },
+    {
+      "message": 9,
+      "time_to_tca": 4.113479618055557,
+      "reported_risk": -5.103418672494267,
+      "collision_probability": 1.0605868179904786e-05,
+      "recommendation": "manoeuvre",
+      "delta_v_m_s": 0.0031757354736328125
+    },
+    {
+      "message": 10,
+      "time_to_tca": 3.7316623726851854,
+      "reported_risk": -4.948076083953894,
+      "collision_probability": 1.3103200356110725e-05,
+      "recommendation": "manoeuvre",
+      "delta_v_m_s": 0.003604888916015625
+    },
+    {
+      "message": 11,
+      "time_to_tca": 3.4928542476851856,
+      "reported_risk": -5.053449489430144,
+      "collision_probability": 1.0518037819178407e-05,
+      "recommendation": "manoeuvre",
+      "delta_v_m_s": 0.0038623809814453125
+    },
+    {
+      "message": 12,
+      "time_to_tca": 3.0183754282407413,
+      "reported_risk": -5.128894299014415,
+      "collision_probability": 9.886152420165229e-06,
+      "recommendation": "manoeuvre",
+      "delta_v_m_s": 0.0038623809814453125
+    },
+    {
+      "message": 13,
+      "time_to_tca": 2.795620613425926,
+      "reported_risk": -5.18568579979254,
+      "collision_probability": 8.477057784579478e-06,
+      "recommendation": "manoeuvre",
+      "delta_v_m_s": 0.0036907196044921875
+    },
+    {
+      "message": 14,
+      "time_to_tca": 2.489961122685185,
+      "reported_risk": -5.255237762934423,
+      "collision_probability": 7.892300350727364e-06,
+      "recommendation": "manoeuvre",
+      "delta_v_m_s": 0.003948211669921875
+    },
+    {
+      "message": 15,
+      "time_to_tca": 2.070933391203704,
+      "reported_risk": -5.228118679809901,
+      "collision_probability": 8.397694141768102e-06,
+      "recommendation": "manoeuvre",
+      "delta_v_m_s": 0.00446319580078125
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-cream text-ink font-sans antialiased;
+  overflow-x: hidden;
+}
+
+/* The warm paper grain from the reference: a very low-contrast noise wash so
+   large flat cream areas do not read as flat digital colour. */
+.grain::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@layer components {
+  .pill {
+    @apply inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-all duration-300;
+  }
+  .pill-dark {
+    @apply pill bg-ink text-cream hover:bg-ink/90 hover:-translate-y-px
+           active:translate-y-0 active:scale-[0.98];
+  }
+  .pill-ghost {
+    @apply pill border border-ink/15 text-ink hover:border-ink/40 hover:bg-ink/[0.03]
+           hover:-translate-y-px active:translate-y-0 active:scale-[0.98];
+  }
+  .card {
+    @apply rounded-3xl border border-ink/[0.07] bg-white/50 backdrop-blur-sm
+           transition-shadow duration-500;
+  }
+  /* Opt-in lift for cards that are actually interactive. Applying it to every
+     card would promise affordance the static ones do not have. */
+  .card-interactive {
+    @apply card transition-all duration-300 hover:-translate-y-0.5
+           hover:border-ink/15 hover:shadow-[0_12px_32px_-16px_rgba(20,18,16,0.28)];
+  }
+  .label {
+    @apply font-mono text-[10px] uppercase tracking-[0.18em] text-ink/45;
+  }
+  .stat-number {
+    @apply font-display text-5xl leading-none tracking-tight md:text-6xl;
+  }
+}
+
+/* Respect users who have asked the OS for less motion. Every animation in the
+   app is decorative, so switching them off costs nothing functional. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+::selection {
+  @apply bg-ink text-cream;
+}
+
+/* Scrollbar, kept in the paper palette rather than the browser default grey. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  @apply bg-cream;
+}
+::-webkit-scrollbar-thumb {
+  @apply rounded-full bg-clay/50;
+}
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-clay;
+}
