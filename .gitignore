@@ -14,7 +14,11 @@ htmlcov/
 # daily; both are fetched by `make data`. Committing them would make the
 # repository painful to clone and would pin a catalogue snapshot that is meant
 # to be live.
-data/
+#
+# Anchored with a leading slash. Unanchored, `data/` also matches
+# backend/kavach/data/ -- the ingestion package -- and the source was silently
+# excluded from the repository.
+/data/
 
 # Trained weights: reproduced by `make forecaster` from a fixed seed.
 *.pt
@@ -23,7 +27,7 @@ data/
 # `make verify`; artifacts/replay_trace.json alone is 2 MB. The figures they
 # contain are quoted in docs/RESULTS.md, which IS committed, so the claims
 # survive even though the artefacts backing them are regenerated.
-artifacts/
+/artifacts/
 
 # The tamper-evident decision log is runtime state, not source.
 decisions.jsonl
