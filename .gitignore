@@ -1,0 +1,45 @@
+# Environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+node_modules/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Datasets. The ESA corpus is ~230 MB and the Celestrak catalogue changes
+# daily; both are fetched by `make data`. Committing them would make the
+# repository painful to clone and would pin a catalogue snapshot that is meant
+# to be live.
+data/
+
+# Trained weights: reproduced by `make forecaster` from a fixed seed.
+*.pt
+
+# Generated results. Every file here is written by `make all` and checked by
+# `make verify`; artifacts/replay_trace.json alone is 2 MB. The figures they
+# contain are quoted in docs/RESULTS.md, which IS committed, so the claims
+# survive even though the artefacts backing them are regenerated.
+artifacts/
+
+# The tamper-evident decision log is runtime state, not source.
+decisions.jsonl
+
+# Build output
+frontend/dist/
+
+# Editor, OS and agent tooling
+.DS_Store
+.idea/
+.vscode/
+.claude/
+*.swp
+
+# One generated file IS committed, deliberately. The interface imports it at
+# build time, so without it `npm run build` fails on a fresh clone before any
+# Python has run. It is small, and `make verify` fails if it drifts from the
+# artefact it was derived from.
+!frontend/src/generated/demoNarrative.json

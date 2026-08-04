@@ -1,0 +1,100 @@
+# KAVACH — full stack.
+#
+#   docker compose up --build
+#
+# The interface is then on http://localhost:8080 and the API on
+# http://localhost:8000/docs.
+#
+# Data and models are bind-mounted rather than baked into the image so the
+# same image can be shipped without a 200 MB corpus inside it, and so an
+# operator can point the stack at their own catalogue.
+#
+# Nothing here reaches outside the operator's own infrastructure once the
+# corpus and catalogue are on disk. That is the sovereignty argument made
+# concrete rather than asserted.
+
+services:
+  postgres:
+    image: timescale/timescaledb:latest-pg16
+    environment:
+      POSTGRES_USER: kavach
+      POSTGRES_PASSWORD: kavach
+      POSTGRES_DB: kavach
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kavach"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.backend
+    environment:
+      KAVACH_DATABASE_URL: postgresql+psycopg://kavach:kavach@postgres:5432/kavach
+      KAVACH_REDIS_URL: redis://redis:6379/0
+    volumes:
+      - ./data:/app/data
+      - ./artifacts:/app/artifacts
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.backend
+    command: celery -A kavach.worker.tasks worker --loglevel=info
+    environment:
+      KAVACH_DATABASE_URL: postgresql+psycopg://kavach:kavach@postgres:5432/kavach
+      KAVACH_REDIS_URL: redis://redis:6379/0
+    volumes:
+      - ./data:/app/data
+      - ./artifacts:/app/artifacts
+    depends_on:
+      - backend
+      - redis
+    restart: unless-stopped
+
+  beat:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.backend
+    command: celery -A kavach.worker.tasks beat --loglevel=info
+    environment:
+      KAVACH_REDIS_URL: redis://redis:6379/0
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  pgdata:

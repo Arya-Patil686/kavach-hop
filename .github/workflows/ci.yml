@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  backend:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          # CPU-only torch: the GPU wheels are several gigabytes and the
+          # sequence model is servable on CPU.
+          pip install --index-url https://download.pytorch.org/whl/cpu torch
+          pip install -e "backend[dev]"
+
+      - name: Lint
+        run: ruff check backend scripts
+
+      - name: Test
+        # Tests on the astrodynamics layer are the cheapest defence against a
+        # silently wrong demo, so they run on every push and none of them
+        # require the 230 MB corpus.
+        run: pytest backend/tests -q --cov=kavach --cov-report=term-missing
+
+  frontend:
+    name: Frontend build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
