@@ -36,8 +36,14 @@ const ACTION_STYLES = {
  * leads here is the recommendation, its cost, its deadline and its reasoning.
  * The raw probability is present but subordinate.
  */
-export default function DecisionCard({ assessment, onApplyManoeuvre, manoeuvred, className = '' }) {
-  if (!assessment) return <CardSkeleton className={className} />
+export default function DecisionCard({
+  assessment,
+  onApplyManoeuvre,
+  manoeuvred,
+  unavailable = false,
+  className = '',
+}) {
+  if (!assessment) return <CardSkeleton className={className} unavailable={unavailable} />
 
   const decision = assessment.decision ?? {}
   const card = assessment.card ?? {}
@@ -261,10 +267,14 @@ function Metric({ label, value, sub, warn }) {
   )
 }
 
-function CardSkeleton({ className }) {
+function CardSkeleton({ className, unavailable }) {
   return (
     <div className={`card flex min-h-[320px] items-center justify-center ${className}`}>
-      <span className="label">awaiting assessment</span>
+      <span className="label max-w-xs text-center leading-relaxed">
+        {unavailable
+          ? 'no decision — the engine runs server-side and this deployment has no backend'
+          : 'awaiting assessment'}
+      </span>
     </div>
   )
 }

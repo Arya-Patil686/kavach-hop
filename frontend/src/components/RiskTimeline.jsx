@@ -19,8 +19,8 @@ import {
  * to zero -- because that is how an operator experiences the event: a countdown,
  * not an elapsed time.
  */
-export default function RiskTimeline({ assessment, className = '' }) {
-  if (!assessment) return <TimelineSkeleton className={className} />
+export default function RiskTimeline({ assessment, unavailable = false, className = '' }) {
+  if (!assessment) return <TimelineSkeleton className={className} unavailable={unavailable} />
 
   const history = (assessment.risk_history ?? []).map((point) => ({
     ttc: point.time_to_tca,
@@ -244,10 +244,12 @@ function LegendDot({ className, label }) {
   )
 }
 
-function TimelineSkeleton({ className }) {
+function TimelineSkeleton({ className, unavailable }) {
   return (
     <div className={`${className} flex h-72 items-center justify-center`}>
-      <span className="label">awaiting assessment</span>
+      <span className="label max-w-xs text-center leading-relaxed">
+        {unavailable ? 'no forecast — no backend attached' : 'awaiting assessment'}
+      </span>
     </div>
   )
 }

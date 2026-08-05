@@ -27,6 +27,7 @@ export default function Scrubber({
   decisions,
   playing,
   onPlayToggle,
+  unavailable = false,
   className = '',
 }) {
   const timer = useRef(null)
@@ -49,9 +50,17 @@ export default function Scrubber({
   }, [playing, index, messages.length, onPlayToggle])
 
   if (!messages?.length) {
+    // "loading…" is only true while something is actually on its way. With no
+    // backend it would sit there forever implying otherwise, which on a static
+    // deployment is the difference between an honest empty state and a page
+    // that looks broken.
     return (
       <div className={`${className} flex h-24 items-center justify-center`}>
-        <span className="label">loading conjunction messages…</span>
+        <span className="label">
+          {unavailable
+            ? 'conjunction messages unavailable — no backend'
+            : 'loading conjunction messages…'}
+        </span>
       </div>
     )
   }

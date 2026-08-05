@@ -351,6 +351,7 @@ export default function App() {
               <div className="card p-6">
                 <Scrubber
                   messages={messages}
+                  unavailable={apiUnreachable}
                   index={messageIndex}
                   onIndex={setMessageIndex}
                   decisions={decisions}
@@ -372,6 +373,7 @@ export default function App() {
               >
                 <DecisionCard
                   assessment={assessment}
+                  unavailable={apiUnreachable}
                   manoeuvred={manoeuvred}
                   onApplyManoeuvre={canBurn ? applyBurn : undefined}
                 />
@@ -390,7 +392,7 @@ export default function App() {
           </div>
 
           <div className="card mt-4 p-6 md:p-8">
-            <RiskTimeline assessment={assessment} />
+            <RiskTimeline assessment={assessment} unavailable={apiUnreachable} />
           </div>
 
           {/* Mission Control */}

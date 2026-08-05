@@ -47,6 +47,7 @@ export default function AdversarialPanel({ className = '' }) {
   const [epistemic, setEpistemic] = useState(0.3)
   const [verdict, setVerdict] = useState(null)
   const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
   const debounce = useRef(null)
   const latest = useRef(0)
 
@@ -56,7 +57,11 @@ export default function AdversarialPanel({ className = '' }) {
     const result = await api.probeAbstention({ ...payload, epistemic_std: spread })
     // Ignore a stale response that lands after a newer drag.
     if (ticket === latest.current) {
-      setVerdict(result)
+      // A null result is a failed request, not a pending one. Feeding it back
+      // as "no verdict yet" left the panel reading "probing…" permanently
+      // wherever the API is unreachable.
+      setFailed(result == null)
+      if (result) setVerdict(result)
       setBusy(false)
     }
   }, [])
@@ -179,20 +184,30 @@ export default function AdversarialPanel({ className = '' }) {
                 exiting, and dragging a slider re-probes faster than that, so
                 the verdict stuck one step behind the meters beside it. */}
             <motion.h4
-              key={verdict == null ? 'probing' : abstaining ? 'abstain' : 'answer'}
+              key={failed ? 'failed' : verdict == null ? 'probing' : abstaining ? 'abstain' : 'answer'}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.25 }}
               className="mt-1 font-display text-2xl leading-tight"
             >
-              {verdict == null
-                ? 'probing…'
-                : abstaining
-                  ? 'Escalated to a human'
-                  : 'Answering normally'}
+              {failed
+                ? 'Gate unavailable'
+                : verdict == null
+                  ? 'probing…'
+                  : abstaining
+                    ? 'Escalated to a human'
+                    : 'Answering normally'}
             </motion.h4>
 
-            {verdict && (
+            {failed && (
+              <p className="mt-2 text-sm leading-relaxed text-ink/65">
+                The abstention gate runs server-side against the fitted training
+                manifold, and this deployment has no backend to run it. The
+                sliders still move; nothing is being decided behind them.
+              </p>
+            )}
+
+            {verdict && !failed && (
               <>
                 <div className="mt-5 space-y-3">
                   <Meter
