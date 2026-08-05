@@ -350,7 +350,20 @@ def analyse(
         per_observation = (costs_later @ posterior_kernel.T).min(axis=0)
         cost_wait = float(observation @ per_observation)
 
-    value_of_waiting = cost_now - cost_wait
+    # Clamped at zero, and the clamp is a statement about the mathematics
+    # rather than a convenience. `cost_now` is the minimum of an expectation and
+    # `cost_wait` the expectation of a minimum over the same distribution, so by
+    # concavity the difference cannot be negative: seeing the next message can
+    # never make you worse off before its costs are charged.
+    #
+    # It can, however, be *exactly* zero -- whenever no observation would change
+    # the chosen action, which is the common case for an event sitting orders of
+    # magnitude below the operator's threshold. There the two branches evaluate
+    # the same arithmetic, and whether the last bit comes out positive, negative
+    # or zero is a property of the platform's floating point, not of the
+    # decision. Leaving that unclamped let a value like -6.8e-21 reach the card,
+    # where it would render as a negative value of information.
+    value_of_waiting = max(cost_now - cost_wait, 0.0)
 
     # Probability the event settles below the operator's action threshold on
     # its own: the "it resolves by itself" number on the card.

@@ -222,10 +222,20 @@ class TestMDP:
 
 
 class TestValueOfWaiting:
-    def _belief(self, transition, risk: float) -> np.ndarray:
-        belief = np.zeros(transition.grid.n)
-        belief[transition.grid.digitise(np.array([risk]))[0]] = 1.0
-        return belief
+    def _belief(self, transition, risk: float, sigma: float | None = None) -> np.ndarray:
+        """A point mass by default, or a Gaussian when a width is given.
+
+        Width matters for value of information: a point mass concentrated well
+        below the threshold cannot produce an observation that changes the
+        action, so its EVSI is identically zero.
+        """
+        if sigma is None:
+            belief = np.zeros(transition.grid.n)
+            belief[transition.grid.digitise(np.array([risk]))[0]] = 1.0
+            return belief
+        centres = transition.grid.centres
+        weights = np.exp(-0.5 * ((centres - risk) / sigma) ** 2)
+        return weights / weights.sum()
 
     def test_low_risk_far_out_recommends_waiting(self, transition, profile):
         solution = solve(transition, profile, CostModel(), n_stages=24)
@@ -239,8 +249,44 @@ class TestValueOfWaiting:
             next_cdm_days=0.5,
         )
         assert result.recommendation == "wait"
-        assert result.value_of_waiting > 0
+        # Non-negative, not strictly positive. This belief sits at 1e-9 against
+        # a 1e-4 threshold, so no report the next message could carry would
+        # change the chosen action, and the information is therefore worth
+        # exactly nothing. Both branches evaluate the same arithmetic and the
+        # difference is at the last bit: positive on one platform, exactly zero
+        # on another. Asserting `> 0` was asserting a floating-point accident,
+        # and it passed on macOS while failing CI on Linux.
+        assert result.value_of_waiting >= 0
         assert "Wait." in result.rationale
+
+    def test_information_is_worth_something_when_it_could_change_the_action(
+        self, transition, profile
+    ):
+        """The claim the previous test was supposed to be making.
+
+        Value of information is only positive where some report the next
+        message could carry would lead to a different action. A belief far
+        below the threshold has no such report, so its EVSI is exactly zero and
+        asserting otherwise tests the platform's rounding.
+
+        This belief is wide and sits near the threshold, so the next message
+        genuinely discriminates, and the EVSI comes out around 4e-5 -- nine
+        orders of magnitude above the 1e-20 dust the old assertion was reading.
+        """
+        solution = solve(transition, profile, CostModel(), n_stages=24)
+        result = analyse(
+            self._belief(transition, -3.0, sigma=3.0),
+            time_to_tca_days=2.0,
+            solution=solution,
+            transition=transition,
+            profile=profile,
+            cost_model=CostModel(),
+            next_cdm_days=0.5,
+        )
+        assert result.value_of_waiting > 1e-9, (
+            "a broad belief straddling the threshold should make the next "
+            "message worth waiting for"
+        )
 
     def test_waiting_is_refused_when_the_message_arrives_too_late(
         self, transition, profile
