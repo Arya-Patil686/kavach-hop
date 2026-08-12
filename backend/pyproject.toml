@@ -11,7 +11,7 @@ description = "A decision-support system for collision avoidance in the small-sa
 # fresh clone while continuing to work in an environment installed before that
 # check was enforced.
 requires-python = ">=3.10"
-authors = [{ name = "Team HyperNova" }]
+authors = [{ name = "bugs janta party" }]
 
 dependencies = [
     # --- Layer A / D: astrodynamics -------------------------------------

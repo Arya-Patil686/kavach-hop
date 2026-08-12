@@ -10,7 +10,7 @@ Every figure below is reproducible with the command shown beside it, and
 **KAVACH** · A decision-support system for collision avoidance in the
 small-satellite long tail.
 
-Team HyperNova · Aerotech & Aerospace Innovation · IIC 3.0, Manipal University Jaipur
+Team bugs janta party · Hackers Occupied Pune, by Genesis · Vishwakarma Institute of Technology, Pune
 
 > *Everyone else is trying to predict the risk more accurately. We are answering
 > the question the operator is actually paid to answer, which is whether to burn

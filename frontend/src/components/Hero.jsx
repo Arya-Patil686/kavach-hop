@@ -34,7 +34,7 @@ export default function Hero({ onExplore }) {
           transition={{ duration: 0.6 }}
           className="label"
         >
-          IIC 3.0 · Aerotech &amp; Aerospace Innovation · Team HyperNova
+          HACKERS OCCUPIED PUNE · VISHWAKARMA INSTITUTE OF TECHNOLOGY · TEAM BUGS JANTA PARTY
         </motion.p>
 
         <h1 className="mt-6 text-balance">

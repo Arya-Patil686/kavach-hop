@@ -665,9 +665,9 @@ function OfflineNotice({ error, unreachable }) {
             To see it work, clone{' '}
             <a
               className="underline decoration-ink/30 underline-offset-2 hover:decoration-ink"
-              href="https://github.com/Arya-Patil686/kavach"
+              href="https://github.com/Arya-Patil686/kavach-hop"
             >
-              github.com/Arya-Patil686/kavach
+              github.com/Arya-Patil686/kavach-hop
             </a>{' '}
             and run <span className="font-mono text-[13px]">make setup &amp;&amp; make data &amp;&amp; make all</span>,
             then <span className="font-mono text-[13px]">make demo</span>. The
@@ -755,8 +755,8 @@ function Footer() {
           </p>
         </div>
         <div className="text-sm text-ink/50">
-          <p>Team HyperNova</p>
-          <p className="mt-1">IIC 3.0 · Manipal University Jaipur</p>
+          <p>Team bugs janta party</p>
+          <p className="mt-1">Hackers Occupied Pune · Vishwakarma Institute of Technology</p>
           <p className="mt-1">ESA Kelvins corpus · Celestrak GP catalogue</p>
         </div>
       </div>

@@ -6,7 +6,9 @@
 > the question the operator is actually paid to answer, which is whether to burn
 > fuel today or wait until tomorrow.
 
-Team **HyperNova** · IIC 3.0, Manipal University Jaipur · Aerotech & Aerospace Innovation
+Team **bugs janta party** · Hackers Occupied Pune, by Genesis · Vishwakarma Institute of Technology, Pune
+
+Piyush Patil · Arya Patil · Ananya Choudhari · Saniya Papdiwal · Piyush Rajpurohit
 
 ---
 
